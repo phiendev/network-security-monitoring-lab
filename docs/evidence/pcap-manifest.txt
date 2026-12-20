@@ -1,0 +1,25 @@
+PCAP evidence manifest
+generated: 2026-12-20T09:37:42Z
+
+file: runtime/pcap/lab.pcap0
+size_bytes: 480965
+sha256: b398871ea4dd652e77a0216b19731eb35f702c1670f257b04c5e960c4748ab8e
+packets: 4746
+first_last_epoch: 1797759408.036989 1797759457.628108
+
+sample (first 15 IPv4 packets):
+1797759419.219262 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [S], seq 1356305137, win 64240, options [mss 1460,sackOK,TS val 691575212 ecr 0,nop,wscale 7], length 0
+1797759419.219305 eth2  In  IP 172.29.0.10.80 > 172.28.0.10.47028: Flags [S.], seq 2693594208, ack 1356305138, win 65160, options [mss 1460,sackOK,TS val 1651466280 ecr 691575212,nop,wscale 7], length 0
+1797759419.219337 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 691575212 ecr 1651466280], length 0
+1797759419.219439 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [P.], seq 1:83, ack 1, win 502, options [nop,nop,TS val 691575212 ecr 1651466280], length 82: HTTP: GET /healthz HTTP/1.1
+1797759419.219450 eth2  In  IP 172.29.0.10.80 > 172.28.0.10.47028: Flags [.], ack 83, win 509, options [nop,nop,TS val 1651466280 ecr 691575212], length 0
+1797759419.219501 eth2  In  IP 172.29.0.10.80 > 172.28.0.10.47028: Flags [P.], seq 1:151, ack 83, win 509, options [nop,nop,TS val 1651466280 ecr 691575212], length 150: HTTP: HTTP/1.1 200 OK
+1797759419.219525 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [.], ack 151, win 501, options [nop,nop,TS val 691575212 ecr 1651466280], length 0
+1797759419.219717 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [F.], seq 83, ack 151, win 501, options [nop,nop,TS val 691575213 ecr 1651466280], length 0
+1797759419.219818 eth2  In  IP 172.29.0.10.80 > 172.28.0.10.47028: Flags [F.], seq 151, ack 84, win 509, options [nop,nop,TS val 1651466281 ecr 691575213], length 0
+1797759419.219863 eth3  In  IP 172.28.0.10.47028 > 172.29.0.10.80: Flags [.], ack 152, win 501, options [nop,nop,TS val 691575213 ecr 1651466281], length 0
+1797759419.361244 eth3  In  IP 172.28.0.10.40428 > 172.29.0.10.22: Flags [S], seq 787252221, win 64240, options [mss 1460,sackOK,TS val 691575354 ecr 0,nop,wscale 7], length 0
+1797759419.361287 eth2  In  IP 172.29.0.10.22 > 172.28.0.10.40428: Flags [S.], seq 3165591032, ack 787252222, win 65160, options [mss 1460,sackOK,TS val 1651466422 ecr 691575354,nop,wscale 7], length 0
+1797759419.361300 eth3  In  IP 172.28.0.10.40428 > 172.29.0.10.22: Flags [.], ack 1, win 502, options [nop,nop,TS val 691575354 ecr 1651466422], length 0
+1797759419.361368 eth3  In  IP 172.28.0.10.40432 > 172.29.0.10.22: Flags [S], seq 485382116, win 64240, options [mss 1460,sackOK,TS val 691575354 ecr 0,nop,wscale 7], length 0
+1797759419.361385 eth2  In  IP 172.29.0.10.22 > 172.28.0.10.40432: Flags [S.], seq 3871777685, ack 485382117, win 65160, options [mss 1460,sackOK,TS val 1651466422 ecr 691575354,nop,wscale 7], length 0

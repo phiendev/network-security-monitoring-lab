@@ -1,0 +1,10 @@
+NSM lab evidence environment
+generated: 2026-12-20T09:37:42Z
+
+host: macOS 15.5 arm64
+docker: 29.1.3
+compose: 2.40.3-desktop.1
+
+images:
+  suricata: jasonish/suricata@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf
+  zeek: zeek/zeek@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366

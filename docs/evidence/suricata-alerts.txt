@@ -1,0 +1,12 @@
+Suricata alert events extracted from runtime/suricata/eve.json
+generated: 2026-12-20T09:37:42Z
+
+TIME (UTC)            SID      SRC              DST              PROTO  SIGNATURE
+2026-12-20T09:37:07Z  1000002  172.28.0.10      172.29.0.10      TCP    NSM LAB SSH Brute Force
+2026-12-20T09:37:07Z  1000001  172.28.0.10      172.29.0.10      TCP    NSM LAB TCP SYN Port Scan
+2026-12-20T09:37:16Z  1000003  172.28.0.10      172.30.0.10      UDP    NSM LAB DNS Tunneling Query
+2026-12-20T09:37:31Z  1000004  172.28.0.10      172.29.0.10      TCP    NSM LAB HTTP Beacon Pattern
+2026-12-20T09:37:36Z  1000001  172.29.0.10      172.31.0.10      TCP    NSM LAB TCP SYN Port Scan
+2026-12-20T09:37:37Z  1000002  172.29.0.10      172.31.0.10      TCP    NSM LAB SSH Brute Force
+
+total alerts: 6

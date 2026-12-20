@@ -23,11 +23,11 @@ wait_for() {
 
 echo "[1/5] Rebuilding lab from zero"
 ./scripts/down.sh --volumes >/dev/null 2>&1 || true
-./scripts/up.sh >/dev/null
+./scripts/up.sh >/dev/null 2>&1
 echo "  OK lab is up"
 
 echo "[2/5] Topology smoke test"
-./scripts/smoke.sh >/dev/null
+./scripts/smoke.sh >/dev/null 2>&1
 echo "  OK every segment reachable through the sensor"
 
 echo "[3/5] Negative test: benign baseline must not alert"
