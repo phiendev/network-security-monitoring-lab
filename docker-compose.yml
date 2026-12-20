@@ -43,7 +43,7 @@ services:
       - ./runtime/suricata:/var/log/suricata
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - exec suricata --pcap=eth0 -k none -c /etc/suricata/suricata.yaml -l /var/log/suricata
+      - 'exec suricata --pcap=any -k none -c /etc/suricata/suricata.yaml -l /var/log/suricata "inbound"'
     healthcheck:
       test: ["CMD-SHELL", "test -f /var/log/suricata/eve.json"]
       interval: 5s
@@ -66,7 +66,7 @@ services:
     working_dir: /logs
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - exec zeek -i eth0 -C
+      - 'exec zeek -i any -C -f "inbound"'
     healthcheck:
       test: ["CMD-SHELL", "test -f /logs/packet_filter.log"]
       interval: 5s

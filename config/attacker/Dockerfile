@@ -3,6 +3,7 @@ FROM alpine:3.25
 RUN apk add --no-cache \
     iproute2 \
     nmap \
+    nmap-scripts \
     openssh-client-default \
     sshpass \
     bind-tools \
