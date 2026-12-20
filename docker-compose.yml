@@ -1,0 +1,123 @@
+name: network-security-monitoring-lab
+
+services:
+  # Placeholder gateway in step 2; replaced by the Suricata/Zeek sensor in step 3.
+  sensor:
+    image: alpine:3.25
+    container_name: nsm-sensor
+    command: ["sleep", "infinity"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      net.ipv4.ip_forward: 1
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$(cat /proc/sys/net/ipv4/ip_forward)\" = 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      attacker-net:
+        ipv4_address: 172.28.0.2
+      victim-web-net:
+        ipv4_address: 172.29.0.2
+      victim-dns-net:
+        ipv4_address: 172.30.0.2
+      victim-internal-net:
+        ipv4_address: 172.31.0.2
+
+  attacker:
+    build: ./config/attacker
+    container_name: nsm-attacker
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    depends_on:
+      sensor:
+        condition: service_healthy
+    networks:
+      attacker-net:
+        ipv4_address: 172.28.0.10
+
+  victim-web:
+    build: ./config/victim
+    container_name: nsm-victim-web
+    cap_add:
+      - NET_ADMIN
+    environment:
+      VICTIM_ROLE: web
+      VICTIM_SSH_USER: ${VICTIM_SSH_USER:-labuser}
+      VICTIM_SSH_PASSWORD: ${VICTIM_SSH_PASSWORD:-local-demo-ssh}
+    depends_on:
+      sensor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/healthz >/dev/null && ssh-keyscan -T 3 127.0.0.1 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      victim-web-net:
+        ipv4_address: 172.29.0.10
+
+  victim-dns:
+    build: ./config/victim
+    container_name: nsm-victim-dns
+    cap_add:
+      - NET_ADMIN
+    environment:
+      VICTIM_ROLE: dns
+    depends_on:
+      sensor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nslookup -type=A health.check 127.0.0.1 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      victim-dns-net:
+        ipv4_address: 172.30.0.10
+
+  victim-internal:
+    build: ./config/victim
+    container_name: nsm-victim-internal
+    cap_add:
+      - NET_ADMIN
+    environment:
+      VICTIM_ROLE: internal
+      VICTIM_SSH_USER: ${VICTIM_SSH_USER:-labuser}
+      VICTIM_SSH_PASSWORD: ${VICTIM_SSH_PASSWORD:-local-demo-ssh}
+    depends_on:
+      sensor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/healthz >/dev/null && ssh-keyscan -T 3 127.0.0.1 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      victim-internal-net:
+        ipv4_address: 172.31.0.10
+
+networks:
+  attacker-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  victim-web-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+  victim-dns-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  victim-internal-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
