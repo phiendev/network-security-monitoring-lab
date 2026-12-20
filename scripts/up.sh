@@ -3,6 +3,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/lib.sh"
 
+mkdir -p "${RUNTIME_DIR}/pcap" "${RUNTIME_DIR}/suricata" "${RUNTIME_DIR}/zeek"
+
 echo "Starting NSM lab..."
 "${COMPOSE[@]}" up -d --wait
 

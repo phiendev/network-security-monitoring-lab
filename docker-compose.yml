@@ -1,16 +1,18 @@
 name: network-security-monitoring-lab
 
 services:
-  # Placeholder gateway in step 2; replaced by the Suricata/Zeek sensor in step 3.
+  # Multi-homed gateway. Also captures PCAP on the attacker-facing interface; Suricata
+  # and Zeek are sidecars sharing this network namespace.
   sensor:
-    image: alpine:3.25
+    build: ./config/sensor
     container_name: nsm-sensor
-    command: ["sleep", "infinity"]
     cap_add:
       - NET_ADMIN
       - NET_RAW
     sysctls:
       net.ipv4.ip_forward: 1
+    volumes:
+      - ./runtime:/runtime
     healthcheck:
       test: ["CMD-SHELL", "test \"$(cat /proc/sys/net/ipv4/ip_forward)\" = 1"]
       interval: 5s
@@ -25,6 +27,52 @@ services:
         ipv4_address: 172.30.0.2
       victim-internal-net:
         ipv4_address: 172.31.0.2
+
+  suricata:
+    image: jasonish/suricata@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf
+    container_name: nsm-suricata
+    network_mode: "service:sensor"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    user: "0:0"
+    depends_on:
+      sensor:
+        condition: service_healthy
+    volumes:
+      - ./runtime/suricata:/var/log/suricata
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - exec suricata --pcap=eth0 -k none -c /etc/suricata/suricata.yaml -l /var/log/suricata
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/log/suricata/eve.json"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  zeek:
+    image: zeek/zeek@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366
+    container_name: nsm-zeek
+    network_mode: "service:sensor"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    depends_on:
+      sensor:
+        condition: service_healthy
+    volumes:
+      - ./runtime/zeek:/logs
+    working_dir: /logs
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - exec zeek -i eth0 -C
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /logs/packet_filter.log"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
 
   attacker:
     build: ./config/attacker
