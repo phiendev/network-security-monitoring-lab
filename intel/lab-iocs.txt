@@ -1,0 +1,5 @@
+# Lab-only IOCs used by the attack scenarios and referenced by detection docs.
+# Domain suffix used by scripts/attacks/dns-tunnel.sh
+.tunnel.lab
+# Internal DNS server used in the lab
+172.30.0.10

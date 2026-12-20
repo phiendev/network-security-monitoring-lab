@@ -41,9 +41,10 @@ services:
         condition: service_healthy
     volumes:
       - ./runtime/suricata:/var/log/suricata
+      - ./detections/suricata/local.rules:/rules/local.rules:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - 'exec suricata --pcap=any -k none -c /etc/suricata/suricata.yaml -l /var/log/suricata "inbound"'
+      - 'exec suricata --pcap=any -k none -c /etc/suricata/suricata.yaml -S /rules/local.rules -l /var/log/suricata "inbound"'
     healthcheck:
       test: ["CMD-SHELL", "test -f /var/log/suricata/eve.json"]
       interval: 5s
@@ -63,10 +64,11 @@ services:
         condition: service_healthy
     volumes:
       - ./runtime/zeek:/logs
+      - ./detections/zeek:/detections/zeek:ro
     working_dir: /logs
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - 'exec zeek -i any -C -f "inbound"'
+      - 'exec zeek -i any -C -f "inbound" /detections/zeek/local.zeek'
     healthcheck:
       test: ["CMD-SHELL", "test -f /logs/packet_filter.log"]
       interval: 5s
