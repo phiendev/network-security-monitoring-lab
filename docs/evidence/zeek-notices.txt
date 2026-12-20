@@ -1,0 +1,9 @@
+Zeek notices extracted from runtime/zeek/notice.log
+generated: 2026-12-20T09:37:42Z
+
+TIME (UTC)            NOTE                                 SRC              DST              MESSAGE
+2026-12-20T09:37:16Z  NSMLab::DNS_Tunnel_Activity          172.28.0.10      -                Possible DNS tunneling from 172.28.0.10: 5 long queries, 5 unique names
+2026-12-20T09:37:31Z  NSMLab::C2_Beacon_Activity           172.28.0.10      172.29.0.10      Possible C2 beaconing: 172.28.0.10 -> 172.29.0.10:80/tcp, 10 connections at regular intervals
+2026-12-20T09:37:36Z  NSMLab::Lateral_Movement_Activity    172.29.0.10      172.31.0.10      Possible lateral movement: 172.29.0.10 contacted 172.31.0.10 on 3 ports
+
+total notices: 3

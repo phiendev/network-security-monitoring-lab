@@ -1,0 +1,31 @@
+Zeek log dir: /Users/mailethaiphien/Developer/library/CV/network-security-monitoring-lab/runtime/zeek
+
+=== Scan fan-out (source -> destination, unique TCP ports) ===
+SOURCE           DESTINATION       PORTS  FLOWS  SAMPLE PORTS
+172.28.0.10      172.29.0.10        1000   1032  1,2,3,4,5,6,7,8,...
+172.29.0.10      172.31.0.10        1000   1010  1,2,3,4,5,6,7,8,...
+
+=== DNS anomaly (long queries >= 40 chars, grouped by base domain) ===
+SOURCE           BASE DOMAIN         UNIQUE  LONG MAX LEN
+172.28.0.10      tunnel.lab              15    15      43
+
+=== Beacon candidates (>= 4 TCP connections, regular interval 2-60s) ===
+SOURCE           DESTINATION        PORT  CONNS AVG INT(s) JITTER(s)
+172.28.0.10      172.29.0.10          80     11       5.01      0.00
+
+=== Cross-segment traffic (victim web 172.29.0.0/24 -> internal 172.31.0.0/24) ===
+  172.29.0.10 -> 172.31.0.10: 1000 unique ports, 1010 flows
+
+=== Top talkers / long connections ===
+Top sources by bytes:
+  172.28.0.10            57,171 bytes
+  172.29.0.10            32,042 bytes
+Top flows by bytes:
+  172.28.0.10      -> 172.29.0.10      tcp    1032 flows       54,131 bytes
+  172.29.0.10      -> 172.31.0.10      tcp    1010 flows       32,042 bytes
+  172.28.0.10      -> 172.30.0.10      udp      17 flows        2,808 bytes
+  172.28.0.10      -> 172.31.0.10      tcp       1 flows          232 bytes
+Longest connections:
+      6.02s 172.28.0.10      -> 172.29.0.10:80 service=http
+      0.10s 172.29.0.10      -> 172.31.0.10:22 service=-
+      0.10s 172.28.0.10      -> 172.29.0.10:22 service=-

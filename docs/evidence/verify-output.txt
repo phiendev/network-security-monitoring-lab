@@ -1,0 +1,112 @@
+[1/5] Rebuilding lab from zero
+  OK lab is up
+[2/5] Topology smoke test
+  OK every segment reachable through the sensor
+[3/5] Negative test: benign baseline must not alert
+[+] Benign baseline traffic (should not trigger detections)
+  sent normal HTTP, DNS, one valid SSH login and one internal health check
+  traffic seen: 19 Zeek connections, 79,389 PCAP bytes
+  PASS benign baseline: traffic captured, 0 alerts, 0 notices
+[4/5] Attack scenarios must be detected
+[+] Port scan / service enumeration against 172.29.0.10
+Nmap scan report for 172.29.0.10
+Host is up (0.000037s latency).
+Not shown: 998 closed tcp ports (reset)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+Nmap done: 1 IP address (1 host up) scanned in 0.10 seconds
+
+PORT   STATE  SERVICE VERSION
+22/tcp open   ssh     OpenSSH 10.6 (protocol 2.0)
+53/tcp closed domain
+80/tcp open   http    nginx 1.30.9
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 6.27 seconds
+[+] SSH brute force (12 failed attempts) against 172.29.0.10:22
+  sent 12 failed SSH logins
+[+] DNS tunneling queries (15 long random subdomains) to 172.30.0.10:53
+  sent 15 DNS queries
+[+] C2-style HTTP beaconing (5 requests every 5s) to 172.29.0.10/beacon
+  sent 5 beacon requests
+[+] Lateral movement from victim-web (172.29.0.10) to victim-internal (172.31.0.10)
+Nmap scan report for 172.31.0.10
+Host is up (0.000015s latency).
+Not shown: 998 closed tcp ports (reset)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+Nmap done: 1 IP address (1 host up) scanned in 0.09 seconds
+  sent lateral scan and 5 failed SSH logins
+[+] Attack scenarios complete. Wait for sensor logs to flush.
+  Suricata: 6 alerts, SIDs [1000001, 1000002, 1000003, 1000004]
+  Zeek: 3 notices, ['NSMLab::C2_Beacon_Activity', 'NSMLab::DNS_Tunnel_Activity', 'NSMLab::Lateral_Movement_Activity']
+  PCAP: 480,965 bytes, 2057 Zeek connections
+  PASS attack detection: all rules and notices fired
+[5/5] Hunting summary and alert report
+Zeek log dir: /Users/mailethaiphien/Developer/library/CV/network-security-monitoring-lab/runtime/zeek
+
+=== Scan fan-out (source -> destination, unique TCP ports) ===
+SOURCE           DESTINATION       PORTS  FLOWS  SAMPLE PORTS
+172.28.0.10      172.29.0.10        1000   1032  1,2,3,4,5,6,7,8,...
+172.29.0.10      172.31.0.10         999   1007  1,2,3,4,5,6,7,8,...
+
+=== DNS anomaly (long queries >= 40 chars, grouped by base domain) ===
+SOURCE           BASE DOMAIN         UNIQUE  LONG MAX LEN
+172.28.0.10      tunnel.lab              15    15      43
+
+=== Beacon candidates (>= 4 TCP connections, regular interval 2-60s) ===
+SOURCE           DESTINATION        PORT  CONNS AVG INT(s) JITTER(s)
+172.28.0.10      172.29.0.10          80     11       5.01      0.00
+
+=== Cross-segment traffic (victim web 172.29.0.0/24 -> internal 172.31.0.0/24) ===
+  172.29.0.10 -> 172.31.0.10: 999 unique ports, 1007 flows
+
+=== Top talkers / long connections ===
+Top sources by bytes:
+  172.28.0.10            57,171 bytes
+  172.29.0.10            19,178 bytes
+Top flows by bytes:
+  172.28.0.10      -> 172.29.0.10      tcp    1032 flows       54,131 bytes
+  172.29.0.10      -> 172.31.0.10      tcp    1007 flows       19,178 bytes
+  172.28.0.10      -> 172.30.0.10      udp      17 flows        2,808 bytes
+  172.28.0.10      -> 172.31.0.10      tcp       1 flows          232 bytes
+Longest connections:
+      6.02s 172.28.0.10      -> 172.29.0.10:80 service=http
+      0.10s 172.29.0.10      -> 172.31.0.10:22 service=-
+      0.10s 172.28.0.10      -> 172.29.0.10:22 service=-
+
+Suricata alerts: 6
+COUNT  SID      SOURCE           DEST             SIGNATURE
+    1  1000002  172.28.0.10      172.29.0.10      NSM LAB SSH Brute Force
+    1  1000001  172.28.0.10      172.29.0.10      NSM LAB TCP SYN Port Scan
+    1  1000003  172.28.0.10      172.30.0.10      NSM LAB DNS Tunneling Query
+    1  1000004  172.28.0.10      172.29.0.10      NSM LAB HTTP Beacon Pattern
+    1  1000001  172.29.0.10      172.31.0.10      NSM LAB TCP SYN Port Scan
+    1  1000002  172.29.0.10      172.31.0.10      NSM LAB SSH Brute Force
+
+Zeek notices: 3
+NOTE                                 SOURCE           DEST             MESSAGE
+NSMLab::DNS_Tunnel_Activity          172.28.0.10      -                Possible DNS tunneling from 172.28.0.10: 5 long queries, 5 unique names
+NSMLab::C2_Beacon_Activity           172.28.0.10      172.29.0.10      Possible C2 beaconing: 172.28.0.10 -> 172.29.0.10:80/tcp, 10 connections at regular intervals
+NSMLab::Lateral_Movement_Activity    172.29.0.10      172.31.0.10      Possible lateral movement: 172.29.0.10 contacted 172.31.0.10 on 3 ports
+
+Log/PCAP files:
+  pcap/lab.pcap0  480,965 bytes
+  pcap/tcpdump.log  217 bytes
+  suricata/eve.json  103,230 bytes
+  suricata/fast.log  1,082 bytes
+  suricata/stats.log  32,171 bytes
+  suricata/suricata.log  4,411 bytes
+  zeek/conn.log  240,964 bytes
+  zeek/dns.log  3,828 bytes
+  zeek/files.log  1,554 bytes
+  zeek/http.log  2,681 bytes
+  zeek/notice.log  1,237 bytes
+  zeek/packet_filter.log  246 bytes
+  zeek/ssh.log  5,595 bytes
+
+make verify: PASS
